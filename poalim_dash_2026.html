@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Journey Flow</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #cfd7e6;
+      --blue: #dbeafe;
+      --blue-border: #60a5fa;
+      --green: #dcfce7;
+      --green-border: #4ade80;
+      --red: #fee2e2;
+      --red-border: #f87171;
+      --yellow: #fef3c7;
+      --yellow-border: #fbbf24;
+      --purple: #ede9fe;
+      --purple-border: #a78bfa;
+      --orange: #ffedd5;
+      --orange-border: #fb923c;
+      --shadow: 0 14px 40px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at top right, #eef4ff 0%, transparent 28%),
+        radial-gradient(circle at top left, #f1fdf5 0%, transparent 20%),
+        var(--bg);
+      color: var(--text);
+    }
+
+    .page {
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 28px 24px 40px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #123a66 0%, #1f5f96 100%);
+      color: white;
+      border-radius: 28px;
+      padding: 28px 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 34px;
+      line-height: 1.2;
+    }
+
+    .hero p {
+      margin: 0;
+      color: rgba(255,255,255,0.88);
+      font-size: 16px;
+      max-width: 950px;
+      line-height: 1.6;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 18px 0 0;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+
+    .legend i {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .board {
+      overflow-x: auto;
+      padding-bottom: 12px;
+    }
+
+    .flow {
+      display: flex;
+      gap: 22px;
+      align-items: flex-start;
+      min-width: 1500px;
+      padding: 8px 2px 20px;
+    }
+
+    .stage {
+      width: 340px;
+      background: rgba(255,255,255,0.76);
+      border: 1px solid #e6ebf4;
+      backdrop-filter: blur(6px);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+      position: relative;
+    }
+
+    .stage:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: -22px;
+      width: 22px;
+      height: 2px;
+      background: var(--line);
+      transform: translateY(-50%);
+    }
+
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 12px;
+    }
+
+    .stage-title {
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .stage-sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 4px 0 0;
+    }
+
+    .count {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .lane {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      position: relative;
+      background: var(--panel);
+      border: 1px solid #e8edf5;
+      border-right-width: 6px;
+      border-radius: var(--radius);
+      padding: 14px 14px 14px 16px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      right: -18px;
+      top: 50%;
+      width: 18px;
+      height: 2px;
+      background: var(--line);
+      transform: translateY(-50%);
+    }
+
+    .stage:last-child .card::before { display: none; }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .card.note { background: #f9fbff; }
+
+    .blue { border-right-color: var(--blue-border); background: linear-gradient(180deg, #ffffff 0%, var(--blue) 170%); }
+    .green { border-right-color: var(--green-border); background: linear-gradient(180deg, #ffffff 0%, var(--green) 170%); }
+    .red { border-right-color: var(--red-border); background: linear-gradient(180deg, #ffffff 0%, var(--red) 170%); }
+    .yellow { border-right-color: var(--yellow-border); background: linear-gradient(180deg, #ffffff 0%, var(--yellow) 170%); }
+    .purple { border-right-color: var(--purple-border); background: linear-gradient(180deg, #ffffff 0%, var(--purple) 170%); }
+    .orange { border-right-color: var(--orange-border); background: linear-gradient(180deg, #ffffff 0%, var(--orange) 170%); }
+
+    .group {
+      margin-top: 14px;
+      border: 1px dashed #d7ddea;
+      border-radius: 20px;
+      padding: 12px;
+      background: rgba(248, 250, 252, 0.85);
+    }
+
+    .group-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #475569;
+      margin: 0 0 10px;
+      letter-spacing: 0.2px;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    @media (max-width: 1200px) {
+      .hero h1 { font-size: 28px; }
+      .flow { min-width: 1380px; }
+      .stage { width: 320px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="hero">
+      <h1>מסלול לקוח: מהבוט עד בנקאי וסגירת שיחה</h1>
+      <p>
+        עץ פלואו ניהולי המציג את מסע הלקוח לכל אורך התהליך: זיהוי, התקדמות בבוט, מעבר ללייב צ׳אט,
+        התחברות בנקאי, ולבסוף סגירת השיחה. המבנה מבוסס על 30 המקרים מהטבלה בלבד.
+      </p>
+      <div class="legend">
+        <span><i style="background:#60a5fa"></i> שלב / הגעה למצב</span>
+        <span><i style="background:#4ade80"></i> התקדמות חיובית</span>
+        <span><i style="background:#f87171"></i> כשל / חסימה / מוקד סגור</span>
+        <span><i style="background:#fbbf24"></i> חריג / המתנה / תנאי ביניים</span>
+        <span><i style="background:#fb923c"></i> מעבר לבנקאי</span>
+        <span><i style="background:#a78bfa"></i> סגירת שיחה</span>
+      </div>
+    </section>
+
+    <div class="board">
+      <div class="flow">
+        <section class="stage">
+          <div class="stage-header">
+            <div>
+              <h2 class="stage-title">זיהוי</h2>
+              <div class="stage-sub">Identification / Integration</div>
+            </div>
+            <div class="count">3 מקרים</div>
+          </div>
+          <div class="lane">
+            <article class="card blue">
+              <h3 class="card-title">קיבלו הודעת הזדהות</h3>
+            </article>
+            <article class="card green">
+              <h3 class="card-title">עברו הזדהות</h3>
+            </article>
+            <article class="card red">
+              <h3 class="card-title">לא עברו הזדהות</h3>
+            </article>
+          </div>
+        </section>
+
+        <section class="stage">
+          <div class="stage-header">
+            <div>
+              <h2 class="stage-title">בוט</h2>
+              <div class="stage-sub">Bot Flow</div>
+            </div>
+            <div class="count">8 מקרים</div>
+          </div>
+          <div class="lane">
+            <article class="card blue">
+              <h3 class="card-title">הגיעו לשלב "קראתי ואישרתי"</h3>
+            </article>
+            <article class="card green">
+              <h3 class="card-title">לחצו על "קראתי ואישרתי"</h3>
+            </article>
+            <article class="card red">
+              <h3 class="card-title">לא לחצו על "קראתי ואישרתי"</h3>
+            </article>
+            <article class="card yellow">
+              <h3 class="card-title">לקוחות שאינם מאוכלוסיית מקבלי השירות</h3>
+            </article>
+            <article class="card green">
+              <h3 class="card-title">לקוחות קיבלו מענה בבוט וסיימו</h3>
+            </article>
+            <article class="card orange">
+              <h3 class="card-title">ביקשו בנקאי</h3>
+            </article>
+            <article class="card green">
+              <h3 class="card-title">ביקשו בנקאי והמוקד פתוח</h3>
+            </article>
+            <article class="card red">
+              <h3 class="card-title">ביקשו בנקאי אבל המוקד סגור</h3>
+            </article>
+          </div>
+        </section>
+
+        <section class="stage">
+          <div class="stage-header">
+            <div>
+              <h2 class="stage-title">לייב צ׳אט</h2>
+              <div class="stage-sub">Live Chat</div>
+            </div>
+            <div class="count">4 מקרים</div>
+          </div>
+          <div class="lane">
+            <article class="card blue">
+              <h3 class="card-title">הגיעו ללייב צ׳אט</h3>
+            </article>
+            <article class="card red">
+              <h3 class="card-title">אין בנקאי פנוי</h3>
+            </article>
+            <article class="card yellow">
+              <h3 class="card-title">ביקשו להמשיך להמתין</h3>
+            </article>
+            <article class="card green">
+              <h3 class="card-title">בנקאי התחבר לשיחה</h3>
+            </article>
+          </div>
+        </section>
+
+        <section class="stage">
+          <div class="stage-header">
+            <div>
+              <h2 class="stage-title">סגירת שיחה</h2>
+              <div class="stage-sub">Conversation Closure</div>
+            </div>
+            <div class="count">15 מקרים</div>
+          </div>
+          <div class="lane">
+            <article class="card purple">
+              <h3 class="card-title">שיחות שנסגרו על ידי הבנקאי</h3>
+            </article>
+            <div class="group">
+              <p class="group-title">פירוט סגירה על ידי הבנקאי</p>
+              <article class="card note">
+                <h3 class="card-title">שיחות שנסגרו על ידי הבנקאי (0 הודעות מלקוח)</h3>
+              </article>
+              <article class="card note">
+                <h3 class="card-title">שיחות שנסגרו על ידי הבנקאי (הודעה אחת מלקוח)</h3>
+              </article>
+              <article class="card note">
+                <h3 class="card-title">שיחות שנסגרו על ידי הבנקאי (יותר מהודעה אחת מבנקאי)</h3>
+              </article>
+              <article class="card note">
+                <h3 class="card-title">שיחות שנסגרו על ידי הבנקאי (הודעה אחת מבנקאי)</h3>
+              </article>
+              <article class="card note">
+                <h3 class="card-title">שיחות שנסגרו על ידי הבנקאי (0 הודעות מבנקאי)</h3>
+              </article>
+            </div>
+
+            <article class="card purple">
+              <h3 class="card-title">שיחות שנסגרו מטיימאווט לקוח</h3>
+            </article>
+            <div class="group">
+              <p class="group-title">פירוט טיימאווט לקוח</p>
+              <article class="card note">
+                <h3 class="card-title">שיחות שהגיעו לבנקאי ונסגרו בגלל טיימאווט לקוח (הודעה אחת מהלקוח)</h3>
+              </article>
+              <article class="card note">
+                <h3 class="card-title">שיחות שהגיעו לבנקאי ונסגרו בגלל טיימאווט לקוח (יותר מהודעה אחת מהלקוח)</h3>
+              </article>
+              <article class="card note">
+                <h3 class="card-title">שיחות שהגיעו לבנקאי ונסגרו בגלל טיימאווט לקוח (0 הודעות מהלקוח)</h3>
+              </article>
+            </div>
+
+            <article class="card purple">
+              <h3 class="card-title">שיחות שנסגרו מטיימאווט נציג</h3>
+            </article>
+            <div class="group">
+              <p class="group-title">פירוט טיימאווט נציג</p>
+              <article class="card note">
+                <h3 class="card-title">שיחות שהגיעו לבנקאי ונסגרו בגלל טיימאווט נציג (הודעה אחת מלקוח)</h3>
+              </article>
+              <article class="card note">
+                <h3 class="card-title">שיחות שהגיעו לבנקאי ונסגרו בגלל טיימאווט נציג (יותר מהודעה אחת מבנקאי)</h3>
+              </article>
+              <article class="card note">
+                <h3 class="card-title">שיחות שהגיעו לבנקאי ונסגרו בגלל טיימאווט נציג (הודעה אחת מבנקאי)</h3>
+              </article>
+              <article class="card note">
+                <h3 class="card-title">שיחות שהגיעו לבנקאי ונסגרו בגלל טיימאווט נציג (0 הודעות מבנקאי)</h3>
+              </article>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      התצוגה מיועדת להצגה ניהולית: מסודרת לפי שלבים, עם חלוקה תפעולית ברורה בין מסלול הבוט, מעבר לבנקאי וסגירות שיחה.
+    </div>
+  </div>
+</body>
+</html>
